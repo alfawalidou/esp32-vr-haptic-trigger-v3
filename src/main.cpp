@@ -19,6 +19,7 @@
 #include "ForceTubeProtocol.h"
 #include "HapticController.h"
 #include "HapticProfiles.h"
+#include <cstring>
 #include "ProjectIdentity.h"
 #include "TriggerV3Config.h"
 
@@ -983,13 +984,20 @@ void drawBottomStatus() {
   drawRightAlignedText(displayOperatingModeName(), 56);
 }
 
+const char* oledProfileName(const profiles::HapticProfile& profile) {
+  if (std::strcmp(profile.name, "PISTOL") == 0) return "PISTOLET";
+  if (std::strcmp(profile.name, "P90") == 0) return "M90";
+  if (std::strcmp(profile.name, "LASER") == 0) return "LAZER";
+  return profile.name;
+}
+
 void drawManualDisplay() {
   const profiles::HapticProfile& profile = currentProfile();
   char rateText[16];
 
   switch (profile.behavior) {
     case profiles::ProfileBehavior::Single:
-      snprintf(rateText, sizeof(rateText), "SINGLE");
+      snprintf(rateText, sizeof(rateText), "--");
       break;
     case profiles::ProfileBehavior::Auto:
       if (profile.autoRepeatMs > 0) {
@@ -1007,15 +1015,14 @@ void drawManualDisplay() {
       snprintf(
         rateText,
         sizeof(rateText),
-        "%s",
-        profiles::isChargeReleaseConfigured(profile) ? "CHARGE" : "UNCAL"
+        "%u ms",
+        static_cast<unsigned>(profile.chargeDurationMs)
       );
       break;
   }
 
   gDisplay.setCursor(0, 0);
-  gDisplay.print(profile.name);
-  drawRightAlignedText(profileBehaviorName(profile.behavior), 0);
+  gDisplay.print(oledProfileName(profile));
   gDisplay.drawLine(0, 9, 127, 9, SSD1306_WHITE);
   drawIntensityRow(
     "KICK",
@@ -1049,7 +1056,8 @@ void drawForceTubeLiveDisplay() {
   }
 
   gDisplay.setCursor(0, 0);
-  gDisplay.print("FT LIVE");
+  gDisplay.print(oledProfileName(currentProfile()));
+  drawRightAlignedText("FT LIVE", 0);
   gDisplay.drawLine(0, 9, 127, 9, SSD1306_WHITE);
   drawIntensityRow(
     "KICK",
