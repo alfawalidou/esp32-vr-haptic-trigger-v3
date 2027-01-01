@@ -47,19 +47,9 @@ The solenoid is not powered from the ESP32.
 
 ## Rumble path
 
-```text
-ESP32 GPIO17 PWM
-        │
-        ▼
-  MOSFET driver stage
-        │
-        ▼
- rumble motors
-```
+![Detailed IRLZ44N and flyback diode connections](../assets/hardware/rumble-detailed-corrected.svg)
 
-Validated prototype topology uses an external IRLZ44N-based low-side driver stage. The motor power rail feeds the motors; GPIO17 drives only the MOSFET gate/control path. Grounds are common.
-
-The hardware stage must include appropriate gate biasing, flyback/transient protection and current-rated wiring.
+GPIO17 drives gate (1) directly. A 220 Ω resistor connects gate to source (3), which shares ground with the ESP32 and motor supply. Both motor negatives meet at drain (2). The diode band connects to motor supply positive. See the [single-motor bench wiring and two-motor layout](RUMBLE_WIRING.md).
 
 Firmware values:
 

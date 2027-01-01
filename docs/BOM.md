@@ -9,7 +9,7 @@ This is a practical BOM for the current Trigger V3 prototype. Exact current/volt
 | 1564B-class recoil solenoid / linear actuator | 1 | recoil |
 | IRLZ44N N-channel MOSFET | 1 | rumble low-side driver |
 | Xbox-style ERM rumble motors | 2 | vibration |
-| Flyback / transient protection for rumble stage | as required | motor switching protection |
+| 1N5819 flyback diode | 1 | single-motor bench circuit; verify current rating for two motors |
 | `1.5KE24CA` TVS | 1 | BTS7960 motor-output transient clamp |
 | WS2812B-compatible RGB LEDs | 2 | status |
 | SSD1306 OLED 128×64 I2C `0x3C`, module verified for 5 V VCC | 1 | display |
@@ -18,7 +18,7 @@ This is a practical BOM for the current Trigger V3 prototype. Exact current/volt
 | Buzzer / sounder | 1 | GPIO27 |
 | Suitable actuator power source | 1 | recoil + rumble power |
 | Regulated 5 V buck / logic supply | 1 | ESP32 VIN/5V and **OLED VCC as a separate branch** |
-| Gate resistor / gate pull-down | as required | MOSFET gate conditioning |
+| 220 Ω resistor | 1 | IRLZ44N gate to source in the [tested circuit](RUMBLE_WIRING.md) |
 | Fuse / protection | as required | power safety |
 | Current-rated wiring/connectors | as required | power and signal harness |
 
@@ -28,4 +28,4 @@ For the validated prototype, **OLED VCC should be taken from the external regula
 
 The exact OLED module tested accepted 5 V VCC and measured approximately 3.2 V on SDA/SCL. For any different OLED breakout, verify its VCC rating and I2C pull-up voltage before connecting it to the ESP32.
 
-Before a public hardware release, record measured solenoid current, rumble motor current, supply voltage, fuse choice, MOSFET resistor values and connector ratings.
+Before a public hardware release, record measured solenoid current, rumble motor current, supply voltage, fuse choice and connector ratings.

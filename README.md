@@ -128,9 +128,9 @@ See [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 ## Rumble hardware
 
-![Tested single-motor rumble wiring](assets/hardware/Rumble_vue_simple.png)
+![Corrected parallel wiring for two Xbox 360 rumble motors](assets/hardware/Rumble_2_moteurs_corrige.png)
 
-Pin connections for the tested circuit and the original wiring diagrams are in [docs/RUMBLE_WIRING.md](docs/RUMBLE_WIRING.md).
+The single-motor bench test, two-motor layout and pin-by-pin schematic are in [docs/RUMBLE_WIRING.md](docs/RUMBLE_WIRING.md).
 
 ## Build — developer / manual reference
 

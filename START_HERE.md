@@ -155,15 +155,9 @@ The validated prototype uses a `1.5KE24CA` TVS across the BTS7960 motor outputs 
 
 ### Rumble
 
-```text
-ESP32 GPIO17
-      |
-      v
-IRLZ44N MOSFET driver stage
-      |
-      v
-2 × rumble motors
-```
+![Corrected parallel wiring for two Xbox 360 rumble motors](assets/hardware/Rumble_2_moteurs_corrige.png)
+
+Use the [rumble wiring guide](docs/RUMBLE_WIRING.md) to identify the MOSFET pins and diode band. The bench test used one motor. Check the combined startup current before connecting both.
 
 GPIO17 is only the PWM control signal. The motors are powered through the external MOSFET/power stage, not from the GPIO.
 

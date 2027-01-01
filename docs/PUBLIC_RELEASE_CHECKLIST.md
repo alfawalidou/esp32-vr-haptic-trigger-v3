@@ -28,7 +28,8 @@ Release page: <https://github.com/alfawalidou/esp32-vr-haptic-trigger-v3/release
 
 - [ ] Add clear photographs specifically labelled as the final assembled hardware revision.
 - [ ] Produce a final electrical schematic from the physically validated wiring, not only a terminal/pin map.
-- [ ] Record exact resistor values in the IRLZ44N rumble stage.
+- [x] Record the 220 Ω gate-to-source resistor used in the [single-motor bench test](RUMBLE_WIRING.md).
+- [ ] Verify combined startup current, diode rating and MOSFET temperature with both rumble motors.
 - [ ] Record supply voltage, measured solenoid current and rumble-motor current.
 - [ ] Record fuse and connector ratings.
 - [ ] Record the exact OLED breakout model/part number and its documented VCC range.

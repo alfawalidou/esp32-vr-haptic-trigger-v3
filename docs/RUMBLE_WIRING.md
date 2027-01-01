@@ -19,13 +19,15 @@ Use a supply rated for the motor. The 220 Ω pull-down draws about 15 mA while G
 
 ![Corrected wiring for two Xbox 360 motors in parallel](../assets/hardware/Rumble_2_moteurs_corrige.png)
 
-## Detailed original reconstruction
+<a id="detailed-original-reconstruction"></a>
+
+## Detailed wiring
 
 ![Detailed corrected connections for the IRLZ44N, both motors and the flyback diode](../assets/hardware/rumble-detailed-corrected.svg)
 
 The 220 Ω resistor connects gate to source. Both motor negatives meet at the drain. The diode band (K) connects to motor supply positive. Only the single-motor version has been bench-tested.
 
-Final firmware interface:
+## Firmware interface
 
 ```text
 GPIO17 -> PWM 175 Hz / 8-bit -> IRLZ44N driver stage -> rumble motors

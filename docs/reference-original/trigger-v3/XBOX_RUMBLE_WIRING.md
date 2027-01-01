@@ -1,5 +1,7 @@
 # Xbox 360 Rumble Motor Wiring — ESP32 + IRLZ44N
 
+> **Historical reconstruction.** For assembly, use the [current illustrated wiring guide](../../RUMBLE_WIRING.md). The resistor values and illustrations below document an earlier reconstruction.
+
 ## 1. Purpose
 
 This document reconstructs the rumble wiring used by the prototype:
