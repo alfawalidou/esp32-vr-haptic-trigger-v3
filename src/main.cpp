@@ -946,7 +946,14 @@ void updateDisplayState(uint32_t now) {
   }
 }
 
-void drawRateAndReverse(const char* rateText) {
+const char* oledProfileName(const profiles::HapticProfile& profile) {
+  if (std::strcmp(profile.name, "PISTOL") == 0) return "PISTOLET";
+  if (std::strcmp(profile.name, "P90") == 0) return "M90";
+  if (std::strcmp(profile.name, "LASER") == 0) return "LAZER";
+  return profile.name;
+}
+
+void drawProfileAndReverse() {
   char reverseText[12];
   snprintf(
     reverseText,
@@ -957,8 +964,8 @@ void drawRateAndReverse(const char* rateText) {
   );
 
   gDisplay.setCursor(0, 33);
-  gDisplay.print("RATE");
-  drawRightAlignedText(rateText, 33);
+  gDisplay.print("PROFIL");
+  drawRightAlignedText(oledProfileName(currentProfile()), 33);
   gDisplay.setCursor(0, 43);
   gDisplay.print("REV");
   drawRightAlignedText(reverseText, 43);
@@ -982,13 +989,6 @@ void drawBottomStatus() {
   }
 
   drawRightAlignedText(displayOperatingModeName(), 56);
-}
-
-const char* oledProfileName(const profiles::HapticProfile& profile) {
-  if (std::strcmp(profile.name, "PISTOL") == 0) return "PISTOLET";
-  if (std::strcmp(profile.name, "P90") == 0) return "M90";
-  if (std::strcmp(profile.name, "LASER") == 0) return "LAZER";
-  return profile.name;
 }
 
 void drawManualDisplay() {
@@ -1022,7 +1022,8 @@ void drawManualDisplay() {
   }
 
   gDisplay.setCursor(0, 0);
-  gDisplay.print(oledProfileName(profile));
+  gDisplay.print("RATE");
+  drawRightAlignedText(rateText, 0);
   gDisplay.drawLine(0, 9, 127, 9, SSD1306_WHITE);
   drawIntensityRow(
     "KICK",
@@ -1036,7 +1037,7 @@ void drawManualDisplay() {
     gDisplayUi.manualRumbleIntensity,
     gDisplayUi.manualRumbleIntensity
   );
-  drawRateAndReverse(rateText);
+  drawProfileAndReverse();
   gDisplay.drawLine(0, 53, 127, 53, SSD1306_WHITE);
   drawBottomStatus();
 }
@@ -1056,8 +1057,8 @@ void drawForceTubeLiveDisplay() {
   }
 
   gDisplay.setCursor(0, 0);
-  gDisplay.print(oledProfileName(currentProfile()));
-  drawRightAlignedText("FT LIVE", 0);
+  gDisplay.print("FT LIVE");
+  drawRightAlignedText(rateText, 0);
   gDisplay.drawLine(0, 9, 127, 9, SSD1306_WHITE);
   drawIntensityRow(
     "KICK",
@@ -1071,7 +1072,7 @@ void drawForceTubeLiveDisplay() {
     gDisplayUi.ftRumbleIntensity,
     gDisplayUi.ftRumbleIntensity
   );
-  drawRateAndReverse(rateText);
+  drawProfileAndReverse();
   gDisplay.drawLine(0, 53, 127, 53, SSD1306_WHITE);
   drawBottomStatus();
 }
