@@ -17,7 +17,7 @@ Use a supply rated for the motor. The 220 Ω pull-down draws about 15 mA while G
 
 ## Two motors in parallel
 
-![Corrected wiring for two Xbox 360 motors in parallel](../assets/hardware/xbox-rumble-wiring-overview.png)
+![Corrected wiring for two Xbox 360 motors in parallel](../assets/hardware/Rumble_2_moteurs_corrige.png)
 
 ## Detailed original reconstruction
 
