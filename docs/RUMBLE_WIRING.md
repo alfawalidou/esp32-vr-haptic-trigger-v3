@@ -15,15 +15,15 @@ With the IRLZ44N marking facing you and its leads pointing down, the pins from l
 
 Use a supply rated for the motor. The 220 Ω pull-down draws about 15 mA while GPIO17 is high. The IRLZ44N has no guaranteed on-resistance at 3.3 V gate drive. This diagram records the single-motor bench test.
 
-## Original overview
+## Two motors in parallel
 
-![Xbox rumble wiring overview](../assets/hardware/xbox-rumble-wiring-overview.png)
+![Corrected wiring for two Xbox 360 motors in parallel](../assets/hardware/xbox-rumble-wiring-overview.png)
 
 ## Detailed original reconstruction
 
 ![Xbox rumble wiring detailed](../assets/hardware/xbox-rumble-wiring-detailed.png)
 
-These images were recovered from the original Trigger V3 documentation.
+The detailed reconstruction was recovered from the original Trigger V3 documentation.
 
 Final firmware interface:
 
