@@ -1,6 +1,21 @@
 # Rumble motor and IRLZ44N wiring
 
-## Overview
+## Tested single-motor connection
+
+![Single Xbox 360 motor driven by GPIO17 through an IRLZ44N](../assets/hardware/Rumble_vue_simple.png)
+
+With the IRLZ44N marking facing you and its leads pointing down, the pins from left to right are gate, drain and source.
+
+| Connection | Wire to |
+| --- | --- |
+| Gate (1) | ESP32 GPIO17. Connect the 220 Ω resistor between gate and source. |
+| Drain (2) | Motor negative and the unbanded end of the 1N5819 diode. |
+| Source (3) | ESP32 ground and motor supply negative. |
+| Motor positive | Motor supply positive and the banded end of the 1N5819 (cathode). |
+
+Use a supply rated for the motor. The 220 Ω pull-down draws about 15 mA while GPIO17 is high. The IRLZ44N has no guaranteed on-resistance at 3.3 V gate drive. This diagram records the single-motor bench test.
+
+## Original overview
 
 ![Xbox rumble wiring overview](../assets/hardware/xbox-rumble-wiring-overview.png)
 

@@ -128,9 +128,9 @@ See [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 ## Rumble hardware
 
-![Xbox rumble wiring overview](assets/hardware/xbox-rumble-wiring-overview.png)
+![Tested single-motor rumble wiring](assets/hardware/Rumble_vue_simple.png)
 
-The detailed original wiring reconstruction is preserved and indexed in [docs/RUMBLE_WIRING.md](docs/RUMBLE_WIRING.md).
+Pin connections for the tested circuit and the original wiring diagrams are in [docs/RUMBLE_WIRING.md](docs/RUMBLE_WIRING.md).
 
 ## Build — developer / manual reference
 
