@@ -155,9 +155,19 @@ volatile bool gBluetoothStateChanged = false;
 bool gBluetoothReady = false;
 bool gDisplayReady = false;
 bool gDisplayDirty = true;
-uint8_t gBuzzerPulsesLeft = 0;
-const uint16_t* gBuzzerNextNote = nullptr;
-bool gBuzzerActive = false;
+struct BuzzerStep {
+  uint16_t hz;
+  uint16_t ms;
+};
+
+constexpr BuzzerStep kProfileClick[] = {{2350, 24}, {0, 52}, {850, 46}, {0, 180}};
+constexpr BuzzerStep kHapticCue[] = {{659, 360}};
+constexpr BuzzerStep kTriggerCue[] = {{880, 360}, {0, 105}, {1319, 360}};
+const BuzzerStep* gCue = nullptr;
+size_t gStep = 0;
+size_t gStepCount = 0;
+size_t gRepeats = 0;
+
 bool gProfileLongPressHandled = false;
 bool gLocalFireCycleActive = false;
 bool gLocalChargeActive = false;
@@ -174,7 +184,6 @@ uint32_t gLastLocalProfileRumbleAt = 0;
 uint32_t gLocalProfileRumbleStartedAt = 0;
 uint32_t gProfilePressedAt = 0;
 uint32_t gBuzzerStartedAt = 0;
-uint32_t gBuzzerDurationMs = 0;
 uint32_t gAuthorSplashUntil = 0;
 uint8_t gLastLocalChargeRumbleIntensity = 0;
 uint8_t gLocalProfileRumbleIntensity = 0;
@@ -269,30 +278,38 @@ void onBluetoothEvent(esp_spp_cb_event_t event, esp_spp_cb_param_t*) {
   }
 }
 
-void startBuzzerFeedback(uint8_t pulses, const uint16_t* notes, uint32_t pulseMs, uint32_t now) {
-  gBuzzerPulsesLeft = pulses;
-  gBuzzerNextNote = notes + 1;
-  gBuzzerDurationMs = pulseMs;
+void playBuzzerStep(uint32_t now) {
   gBuzzerStartedAt = now;
-  gBuzzerActive = true;
-  tone(config::kBuzzerPin, notes[0]);
+  const auto hz = gCue[gStep].hz;
+  if (hz) {
+    tone(config::kBuzzerPin, hz);
+  } else {
+    noTone(config::kBuzzerPin);
+    digitalWrite(config::kBuzzerPin, LOW);
+  }
+}
+
+template<size_t N>
+void startBuzzerFeedback(const BuzzerStep (&cue)[N], size_t repeats, uint32_t now) {
+  gCue = cue;
+  gStepCount = N;
+  gStep = 0;
+  gRepeats = repeats;
+  playBuzzerStep(now);
 }
 
 void updateBuzzer(uint32_t now) {
-  if (gBuzzerPulsesLeft == 0) return;
-  const uint32_t elapsed = now - gBuzzerStartedAt;
-  if (gBuzzerActive) {
-    if (elapsed < gBuzzerDurationMs) return;
-    noTone(config::kBuzzerPin);
-    digitalWrite(config::kBuzzerPin, LOW);
-    gBuzzerActive = false;
-    --gBuzzerPulsesLeft;
-  } else {
-    if (elapsed < config::kBuzzerGapMs) return;
-    tone(config::kBuzzerPin, *gBuzzerNextNote++);
-    gBuzzerActive = true;
+  if (!gCue || now - gBuzzerStartedAt < gCue[gStep].ms) return;
+  if (++gStep == gStepCount) {
+    if (--gRepeats == 0) {
+      noTone(config::kBuzzerPin);
+      digitalWrite(config::kBuzzerPin, LOW);
+      gCue = nullptr;
+      return;
+    }
+    gStep = 0;
   }
-  gBuzzerStartedAt = now;
+  playBuzzerStep(now);
 }
 
 void resetLocalFireCycleState() {
@@ -353,9 +370,9 @@ void applyOperatingMode(OperatingMode mode, uint32_t now) {
   gDisplayDirty = true;
   TV3_TELEMETRYF("[MODE] %s\n", operatingModeName(gOperatingMode));
   if (mode == OperatingMode::HapticOnly) {
-    startBuzzerFeedback(1, config::kHapticNotesHz, config::kModePulseMs, now);
+    startBuzzerFeedback(kHapticCue, 1, now);
   } else {
-    startBuzzerFeedback(2, config::kTriggerNotesHz, config::kModePulseMs, now);
+    startBuzzerFeedback(kTriggerCue, 1, now);
   }
 }
 
@@ -373,10 +390,7 @@ void cycleProfile(uint32_t now) {
   gProfileIndex = (gProfileIndex + 1) % profiles::kHapticProfileCount;
   gDisplayDirty = true;
   traceCurrentProfile();
-  static_assert(profiles::kHapticProfileCount <= sizeof(config::kProfileNotesHz) / sizeof(uint16_t),
-                "Provide a menu note for each profile");
-  startBuzzerFeedback(static_cast<uint8_t>(gProfileIndex + 1),
-                      config::kProfileNotesHz, config::kProfilePulseMs, now);
+  startBuzzerFeedback(kProfileClick, gProfileIndex + 1, now);
 }
 
 void traceForceTubeCommand(
