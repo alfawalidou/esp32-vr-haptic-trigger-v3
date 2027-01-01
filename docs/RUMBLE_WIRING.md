@@ -21,9 +21,9 @@ Use a supply rated for the motor. The 220 Ω pull-down draws about 15 mA while G
 
 ## Detailed original reconstruction
 
-![Xbox rumble wiring detailed](../assets/hardware/xbox-rumble-wiring-detailed.png)
+![Detailed corrected connections for the IRLZ44N, both motors and the flyback diode](../assets/hardware/rumble-detailed-corrected.svg)
 
-The detailed reconstruction was recovered from the original Trigger V3 documentation.
+The 220 Ω resistor connects gate to source. Both motor negatives meet at the drain. The diode band (K) connects to motor supply positive. Only the single-motor version has been bench-tested.
 
 Final firmware interface:
 
