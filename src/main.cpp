@@ -155,6 +155,8 @@ volatile bool gBluetoothStateChanged = false;
 bool gBluetoothReady = false;
 bool gDisplayReady = false;
 bool gDisplayDirty = true;
+uint8_t gBuzzerPulsesLeft = 0;
+uint16_t gBuzzerFrequencyHz = 0;
 bool gBuzzerActive = false;
 bool gProfileLongPressHandled = false;
 bool gLocalFireCycleActive = false;
@@ -267,22 +269,30 @@ void onBluetoothEvent(esp_spp_cb_event_t event, esp_spp_cb_param_t*) {
   }
 }
 
-void startBuzzerFeedback(uint16_t frequencyHz, uint32_t durationMs, uint32_t now) {
-  tone(config::kBuzzerPin, frequencyHz);
-  gBuzzerActive = true;
+void startBuzzerFeedback(uint8_t pulses, uint16_t frequencyHz, uint32_t pulseMs, uint32_t now) {
+  gBuzzerPulsesLeft = pulses;
+  gBuzzerFrequencyHz = frequencyHz;
+  gBuzzerDurationMs = pulseMs;
   gBuzzerStartedAt = now;
-  gBuzzerDurationMs = durationMs;
+  gBuzzerActive = true;
+  tone(config::kBuzzerPin, frequencyHz);
 }
 
 void updateBuzzer(uint32_t now) {
-  if (!gBuzzerActive ||
-      static_cast<uint32_t>(now - gBuzzerStartedAt) < gBuzzerDurationMs) {
-    return;
+  if (gBuzzerPulsesLeft == 0) return;
+  const uint32_t elapsed = now - gBuzzerStartedAt;
+  if (gBuzzerActive) {
+    if (elapsed < gBuzzerDurationMs) return;
+    noTone(config::kBuzzerPin);
+    digitalWrite(config::kBuzzerPin, LOW);
+    gBuzzerActive = false;
+    --gBuzzerPulsesLeft;
+  } else {
+    if (elapsed < config::kBuzzerGapMs) return;
+    tone(config::kBuzzerPin, gBuzzerFrequencyHz);
+    gBuzzerActive = true;
   }
-
-  noTone(config::kBuzzerPin);
-  digitalWrite(config::kBuzzerPin, LOW);
-  gBuzzerActive = false;
+  gBuzzerStartedAt = now;
 }
 
 void resetLocalFireCycleState() {
@@ -342,7 +352,8 @@ void applyOperatingMode(OperatingMode mode, uint32_t now) {
   cancelLocalFireCycle(now);
   gDisplayDirty = true;
   TV3_TELEMETRYF("[MODE] %s\n", operatingModeName(gOperatingMode));
-  startBuzzerFeedback(config::kModeBuzzerFrequencyHz, config::kBuzzerFeedbackMs, now);
+  startBuzzerFeedback(mode == OperatingMode::HapticOnly ? 1 : 2,
+                      config::kModeBuzzerFrequencyHz, config::kModePulseMs, now);
 }
 
 void toggleOperatingMode(uint32_t now) {
@@ -359,7 +370,8 @@ void cycleProfile(uint32_t now) {
   gProfileIndex = (gProfileIndex + 1) % profiles::kHapticProfileCount;
   gDisplayDirty = true;
   traceCurrentProfile();
-  startBuzzerFeedback(config::kProfileBuzzerFrequencyHz, config::kBuzzerFeedbackMs, now);
+  startBuzzerFeedback(static_cast<uint8_t>(gProfileIndex + 1),
+                      config::kProfileBuzzerFrequencyHz, config::kProfilePulseMs, now);
 }
 
 void traceForceTubeCommand(

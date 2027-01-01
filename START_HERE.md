@@ -277,6 +277,8 @@ TRIGGER_FALLBACK
 
 Now GPIO13 acts as the local physical trigger.
 
+Listen for the Menu feedback on GPIO27. A short press plays one short beep per profile number: PISTOL (1), SNIPER (2), M16 (3), P90 (4), PKM (5), LASER (6). A long press announces the newly selected mode: one long beep for HAPTIC_ONLY, two long beeps for TRIGGER_FALLBACK. A new selection interrupts the previous cue.
+
 Start with the `PISTOL` profile. It produces one reduced kick and no rumble.
 
 A short press on GPIO14 selects the next profile in this order:
