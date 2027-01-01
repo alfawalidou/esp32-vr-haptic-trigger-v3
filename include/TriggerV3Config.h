@@ -78,8 +78,9 @@ static constexpr uint32_t kBootHealthLedStepMs = 75;
 static constexpr uint32_t kI2cTimeoutMs = 20;
 static constexpr uint32_t kI2cClockHz = 400000;
 
-static constexpr uint16_t kProfileBuzzerFrequencyHz = 1000;
-static constexpr uint16_t kModeBuzzerFrequencyHz = 1200;
+static constexpr uint16_t kProfileNotesHz[] = {784, 988, 1175, 1047, 1319, 1568};
+static constexpr uint16_t kHapticNotesHz[] = {659};
+static constexpr uint16_t kTriggerNotesHz[] = {880, 1319};
 static constexpr uint32_t kProfilePulseMs = 110;
 static constexpr uint32_t kModePulseMs = 360;
 static constexpr uint32_t kBuzzerGapMs = 105;
